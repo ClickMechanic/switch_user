@@ -4,7 +4,7 @@ class SwitchUserController < ApplicationController
   def set_current_user
     handle_request(params)
 
-    redirect_to(SwitchUser.redirect_path.call(request, params))
+    redirect_to(redirect_path)
   end
 
   def remember_user
@@ -13,10 +13,15 @@ class SwitchUserController < ApplicationController
       provider.remember_current_user(params[:remember] == "true")
     end
 
-    redirect_to(SwitchUser.redirect_path.call(request, params))
+    redirect_to(redirect_path)
   end
 
   private
+
+  def redirect_path
+    path = SwitchUser.redirect_path.call(request, params)
+    path == :back ? SwitchUser.local_referer(request) || '/' : path
+  end
 
   def developer_modes_only
     raise ActionController::RoutingError.new('Do not try to hack us.') unless available?
