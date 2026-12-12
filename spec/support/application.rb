@@ -24,21 +24,30 @@ class ApplicationController < ActionController::Base
 
     redirect_to("/dummy/open")
   end
+
+  def csrf
+    render :plain => form_authenticity_token
+  end
+
+  def store_original
+    session[:original_user_scope_identifier] = params[:identifier]
+    head :ok
+  end
 end
 
 class DummyController < ApplicationController
-  before_filter :require_user, :only => :protected
+  before_action :require_user, :only => :protected
 
   def authenticated
-    render :text => current_user.inspect
+    render :plain => current_user.inspect
   end
 
   def open
-    render :text => view_context.switch_user_select
+    render :plain => view_context.switch_user_select
   end
 
   def protected
-    render :text => view_context.switch_user_select
+    render :plain => view_context.switch_user_select
   end
 end
 
