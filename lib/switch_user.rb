@@ -1,3 +1,5 @@
+require 'uri'
+
 if defined?(Rails)
   require 'switch_user/rails'
 end
@@ -52,6 +54,22 @@ module SwitchUser
     DataSources.new(sources)
   end
 
+  # Returns the request's Referer only when it points back at the application:
+  # either a local path or an http(s) URL on the current request host.
+  def self.local_referer(request)
+    referer = request.referer.to_s
+    return if referer.empty? || referer =~ /[[:space:][:cntrl:]\\]/
+
+    uri = URI.parse(referer)
+    if uri.scheme.nil? && uri.host.nil?
+      referer if referer.start_with?("/") && !referer.start_with?("//")
+    elsif %w(http https).include?(uri.scheme.to_s.downcase) && uri.userinfo.nil? && uri.host && uri.host.casecmp(request.host).zero?
+      referer
+    end
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def self.reset_config
     self.generate_routes = true
     self.provider = :devise
@@ -61,7 +79,7 @@ module SwitchUser
     self.guard_class = "SwitchUser::LambdaGuard"
     self.controller_guard = lambda { |current_user, request| Rails.env.development? }
     self.view_guard = lambda { |current_user, request| Rails.env.development? }
-    self.redirect_path = lambda { |request, params| request.env["HTTP_REFERER"] ? :back : root_path }
+    self.redirect_path = lambda { |request, params| SwitchUser.local_referer(request) || '/' }
     self.session_key = :user_id
     self.helper_with_guest = true
     self.switch_back = false
