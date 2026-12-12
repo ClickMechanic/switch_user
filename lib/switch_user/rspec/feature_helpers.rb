@@ -36,7 +36,22 @@ module SwitchUser
 
       scope_identifier = "#{_user_scope}_#{_user_id}"
 
-      visit "/switch_user?scope_identifier=#{scope_identifier}"
+      if page.driver.respond_to?(:submit)
+        page.driver.submit :post, "/switch_user", :scope_identifier => scope_identifier
+      else
+        page.execute_script(<<-JS, scope_identifier)
+          var form = document.createElement("form");
+          form.method = "post";
+          form.action = "/switch_user";
+          var input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "scope_identifier";
+          input.value = arguments[0];
+          form.appendChild(input);
+          document.body.appendChild(form);
+          form.submit();
+        JS
+      end
     end
 
   end

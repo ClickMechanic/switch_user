@@ -16,7 +16,7 @@ RSpec.describe SwitchUserController, :type => :controller do
     it "redirects the user to the specified location" do
       SwitchUser.redirect_path = lambda {|_,_| "/path"}
       allow(controller).to receive(:available?).and_return(true)
-      get :set_current_user, :scope_identifier => "user_1"
+      post :set_current_user, :scope_identifier => "user_1"
 
       expect(response).to redirect_to("/path")
     end
@@ -24,7 +24,7 @@ RSpec.describe SwitchUserController, :type => :controller do
     it "denies access according to the guard block" do
       SwitchUser.controller_guard = lambda {|_,_,_| false }
       expect {
-        get :set_current_user
+        post :set_current_user
       }.to raise_error(ActionController::RoutingError)
     end
 
@@ -39,7 +39,7 @@ RSpec.describe SwitchUserController, :type => :controller do
 
         expect(provider).to receive(:logout_all)
 
-        get :set_current_user
+        post :set_current_user
 
         expect(response).to be_redirect
       end
@@ -54,18 +54,18 @@ RSpec.describe SwitchUserController, :type => :controller do
     it "can remember the current user" do
       expect(provider).to receive(:remember_current_user).with(true)
 
-      get :remember_user, :remember => "true"
+      post :remember_user, :remember => "true"
     end
     it "can forget the current user" do
       expect(provider).to receive(:remember_current_user).with(false)
 
-      get :remember_user, :remember => "false"
+      post :remember_user, :remember => "false"
     end
     it "does nothing if switch_back is not enabled" do
       SwitchUser.switch_back = false
       expect(provider).not_to receive(:remember_current_user)
 
-      get :remember_user, :remember => "true"
+      post :remember_user, :remember => "true"
     end
   end
 end

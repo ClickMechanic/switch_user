@@ -48,6 +48,7 @@ module MyApp
     config.secret_key_base = "abc123"
     config.eager_load = true
     config.secret_token = '153572e559247c7aedd1bca5a246874d'
+    config.action_controller.allow_forgery_protection = false
 
     # should set it
     config.action_dispatch.show_exceptions = false
@@ -61,8 +62,8 @@ Rails.application.routes.draw do
   post 'login', :to => "dummy#login"
   get 'logout', :to => "dummy#logout"
   get 'authenticated', :to => "dummy#authenticated"
-  get :switch_user, :to => 'switch_user#set_current_user'
-  get 'switch_user/remember_user', :to => 'switch_user#remember_user'
+  post :switch_user, :to => 'switch_user#set_current_user'
+  post 'switch_user/remember_user', :to => 'switch_user#remember_user'
 end
 
 connection = ActiveRecord::Base.connection
