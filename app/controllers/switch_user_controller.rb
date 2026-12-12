@@ -1,4 +1,10 @@
 class SwitchUserController < ApplicationController
+  # Rails skips the authenticity token check for GET, so every action here
+  # must refuse GET even if the host app routes it. The token is checked from
+  # our own callback so a skip_forgery_protection in the host app's
+  # ApplicationController cannot remove it.
+  protect_from_forgery :with => :exception
+  before_action :verified_post_only
   before_action :developer_modes_only
 
   def set_current_user
@@ -17,6 +23,12 @@ class SwitchUserController < ApplicationController
   end
 
   private
+
+  def verified_post_only
+    return head(:method_not_allowed) unless request.post?
+
+    verify_authenticity_token
+  end
 
   def developer_modes_only
     raise ActionController::RoutingError.new('Do not try to hack us.') unless available?

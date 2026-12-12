@@ -44,17 +44,19 @@ If you want to add a class or styles
 
 If there are too many users (on production), the switch_user_select is not a good choice, you should call the switch user request by yourself.
 
-    <%= link_to user.login, "/switch_user?scope_identifier=user_#{user.id}" %>
-    <%= link_to admin.login, "/switch_user?scope_identifier=admin_#{admin.id}" %>
+    <%= button_to user.login, "/switch_user", params: { scope_identifier: "user_#{user.id}" } %>
+    <%= button_to admin.login, "/switch_user", params: { scope_identifier: "admin_#{admin.id}" } %>
 
-    = link_to user.login, "/switch_user?scope_identifier=user_#{user.id}"
-    = link_to admin.login, "/switch_user?scope_identifier=admin_#{admin.id}"
+    = button_to user.login, "/switch_user", params: { scope_identifier: "user_#{user.id}" }
+    = button_to admin.login, "/switch_user", params: { scope_identifier: "admin_#{admin.id}" }
+
+Switching users changes the session, so it only accepts a POST that carries the Rails authenticity token. A GET request, or a plain link, is refused.
 
 If you have a wildcard route in your project, add a route before the wildcard route.
 ```ruby
 # config/routes.rb
-get 'switch_user', to: 'switch_user#set_current_user'
-get 'switch_user/remember_user', to: 'switch_user#remember_user'
+post 'switch_user', to: 'switch_user#set_current_user'
+post 'switch_user/remember_user', to: 'switch_user#remember_user'
 # wildcard route that will get
 get ':id' => 'pages#show'
 ```
