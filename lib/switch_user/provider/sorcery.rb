@@ -21,11 +21,13 @@ module SwitchUser
 
       def save_original_user_identifier
         @original_user_scope_identifier = @controller.session[:original_user_scope_identifier]
+        @original_user_revocation_digest = @controller.session[:original_user_revocation_digest]
       end
 
       def restore_original_user_identifier
         if @original_user_scope_identifier
           @controller.session[:original_user_scope_identifier] = @original_user_scope_identifier
+          @controller.session[:original_user_revocation_digest] = @original_user_revocation_digest
         end
       end
 
