@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 require 'switch_user/provider/authlogic'
 
@@ -33,5 +35,5 @@ RSpec.describe SwitchUser::Provider::Authlogic do
   let(:controller) { AuthlogicController.new }
   let(:provider) { SwitchUser::Provider::Authlogic.new(controller) }
 
-  it_behaves_like "a provider"
+  it_behaves_like 'a provider'
 end

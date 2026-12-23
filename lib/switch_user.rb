@@ -1,17 +1,18 @@
-if defined?(Rails)
-  require 'switch_user/rails'
-end
+# frozen_string_literal: true
+
+require 'switch_user/rails' if defined?(Rails)
 
 module SwitchUser
   require 'switch_user/data_source'
-  autoload :UserSet, "switch_user/user_set"
-  autoload :UserLoader, "switch_user/user_loader"
-  autoload :Provider, "switch_user/provider"
-  autoload :BaseGuard, "switch_user/base_guard"
+  autoload :UserSet, 'switch_user/user_set'
+  autoload :UserLoader, 'switch_user/user_loader'
+  autoload :Provider, 'switch_user/provider'
+  autoload :BaseGuard, 'switch_user/base_guard'
   autoload :LambdaGuard, 'switch_user/lambda_guard'
 
-  class InvalidScope < Exception; end
+  class InvalidScope < RuntimeError; end
 
+  mattr_accessor :generate_routes
   mattr_accessor :provider
   mattr_accessor :available_users
   mattr_accessor :available_users_identifiers
@@ -23,7 +24,7 @@ module SwitchUser
   mattr_accessor :login_exclusive
   mattr_accessor :controller_guard
   mattr_accessor :view_guard
-  mattr_reader   :guard_class
+  mattr_reader :guard_class
 
   def self.setup
     yield self
@@ -42,24 +43,26 @@ module SwitchUser
   end
 
   def self.data_sources
-    sources = available_users.map do |scope, loader|
-      identifier = available_users_identifiers.fetch(scope)
-      name = available_users_names.fetch(scope)
-      DataSource.new(loader, scope, identifier, name)
-    end
+    sources =
+      available_users.map do |scope, loader|
+        identifier = available_users_identifiers.fetch(scope)
+        name = available_users_names.fetch(scope)
+        DataSource.new(loader, scope, identifier, name)
+      end
     sources.unshift(GuestDataSource.new) if helper_with_guest
     DataSources.new(sources)
   end
 
   def self.reset_config
+    self.generate_routes = true
     self.provider = :devise
-    self.available_users = { :user => lambda { User.all } }
-    self.available_users_identifiers = { :user => :id }
-    self.available_users_names = { :user => :email }
-    self.guard_class = "SwitchUser::LambdaGuard"
-    self.controller_guard = lambda { |current_user, request| Rails.env.development? }
-    self.view_guard = lambda { |current_user, request| Rails.env.development? }
-    self.redirect_path = lambda { |request, params| request.env["HTTP_REFERER"] ? :back : root_path }
+    self.available_users = { user: -> { User.all } }
+    self.available_users_identifiers = { user: :id }
+    self.available_users_names = { user: :email }
+    self.guard_class = 'SwitchUser::LambdaGuard'
+    self.controller_guard = ->(_current_user, _request) { Rails.env.development? }
+    self.view_guard = ->(_current_user, _request) { Rails.env.development? }
+    self.redirect_path = ->(request, _params) { request.env['HTTP_REFERER'] ? :back : root_path }
     self.session_key = :user_id
     self.helper_with_guest = true
     self.switch_back = false

@@ -1,11 +1,12 @@
+# frozen_string_literal: true
+
 module SwitchUser
   module Provider
     class Base
       def current_users_without_scope
-        SwitchUser.available_scopes.inject([]) do |users, scope|
+        SwitchUser.available_scopes.each_with_object([]) do |scope, users|
           user = current_user(scope)
           users << user if user
-          users
         end
       end
 
@@ -32,14 +33,13 @@ module SwitchUser
       def original_user
         user_identifier = @controller.session[:original_user_scope_identifier]
 
-        if user_identifier
-          UserLoader.prepare(:scope_identifier => user_identifier).user
-        end
+        UserLoader.prepare(scope_identifier: user_identifier).user if user_identifier
       end
 
       def original_user=(user)
-        user_type       = user.class.to_s.underscore
-        user_identifier = "#{user_type}_#{user.id}"
+        user_type = user.class.to_s.underscore
+        column_name = SwitchUser.available_users_identifiers[user_type.to_sym]
+        user_identifier = "#{user_type}_#{user.send(column_name)}"
 
         @controller.session[:original_user_scope_identifier] = user_identifier
       end
@@ -59,7 +59,6 @@ module SwitchUser
       def current_user?(user, scope = :user)
         current_user(scope) == user
       end
-
     end
   end
 end

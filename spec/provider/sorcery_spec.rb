@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 require 'switch_user/provider/sorcery'
 
@@ -20,5 +22,5 @@ RSpec.describe SwitchUser::Provider::Sorcery do
   let(:controller) { SorceryController.new }
   let(:provider) { SwitchUser::Provider::Sorcery.new(controller) }
 
-  it_behaves_like "a provider"
+  it_behaves_like 'a provider'
 end

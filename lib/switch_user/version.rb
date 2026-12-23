@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module SwitchUser
-  VERSION = "1.4.0"
+  VERSION = '1.5.4'
 end

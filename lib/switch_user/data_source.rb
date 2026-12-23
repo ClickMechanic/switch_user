@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module SwitchUser
   class DataSources
     attr_reader :sources
@@ -7,11 +9,11 @@ module SwitchUser
     end
 
     def all
-      sources.flat_map { |source| source.all }
+      sources.flat_map(&:all)
     end
 
     def find_scope_id(scope_id)
-      sources.map {|source| source.find_scope_id(scope_id) }.compact.first
+      sources.map { |source| source.find_scope_id(scope_id) }.compact.first
     end
   end
 
@@ -40,11 +42,10 @@ module SwitchUser
 
   class GuestDataSource
     def all
-      [ GuestRecord.new ]
+      [GuestRecord.new]
     end
 
-    def find_scope_id(scope_id)
-    end
+    def find_scope_id(scope_id); end
   end
 
   class Record
@@ -70,10 +71,9 @@ module SwitchUser
 
   class GuestRecord
     def label
-      "Guest"
+      'Guest'
     end
 
-    def scope_id
-    end
+    def scope_id; end
   end
 end

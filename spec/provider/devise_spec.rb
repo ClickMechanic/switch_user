@@ -1,15 +1,16 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 require 'switch_user/provider/devise'
 
 class FakeWardenSessionSerializer
   attr_accessor :user_hash
 
-
   def store(user, scope)
     return unless user
+
     user_hash[scope] = user
   end
-
 end
 
 class FakeWarden
@@ -54,34 +55,34 @@ RSpec.describe SwitchUser::Provider::Devise do
   let(:provider) { SwitchUser::Provider::Devise.new(controller) }
   let(:user) { double(:user) }
 
-  it_behaves_like "a provider"
+  it_behaves_like 'a provider'
 
-  it "can use alternate scopes" do
+  it 'can use alternate scopes' do
     user = double(:user)
     provider.login(user, :admin)
 
     expect(provider.current_user(:admin)).to eq user
   end
 
-  describe "#login_exclusive" do
+  describe '#login_exclusive' do
     before do
-      allow(SwitchUser).to receive(:available_users).and_return({:user => nil, :admin => nil})
+      allow(SwitchUser).to receive(:available_users).and_return(user: nil, admin: nil)
       provider.login(user, :admin)
-      provider.login_exclusive(user, :scope => "user")
+      provider.login_exclusive(user, scope: 'user')
     end
 
-    it "logs the user in" do
-      expect(provider.current_user).to eq user
+    it 'logs the user in' do
+      expect(provider.current_user(:user)).to eq user
     end
 
-    it "logs out other scopes" do
+    it 'logs out other scopes' do
       expect(provider.current_user(:admin)).to be_nil
     end
   end
 
-  describe "#logout_all" do
-    it "logs out users under all scopes" do
-      allow(SwitchUser).to receive(:available_users).and_return({:user => nil, :admin => nil})
+  describe '#logout_all' do
+    it 'logs out users under all scopes' do
+      allow(SwitchUser).to receive(:available_users).and_return(user: nil, admin: nil)
       provider.login(user, :admin)
       provider.login(user, :user)
 
@@ -92,17 +93,17 @@ RSpec.describe SwitchUser::Provider::Devise do
     end
   end
 
-  describe "#all_current_users" do
-    it "pulls users from an alternate scope" do
-      allow(SwitchUser).to receive(:available_users).and_return({:user => nil, :admin => nil})
+  describe '#all_current_users' do
+    it 'pulls users from an alternate scope' do
+      allow(SwitchUser).to receive(:available_users).and_return(user: nil, admin: nil)
       provider.login(user, :admin)
 
       expect(provider.current_users_without_scope).to eq [user]
     end
   end
 
-  describe "#current_user?" do
-    it "logs the user in" do
+  describe '#current_user?' do
+    it 'logs the user in' do
       user = double(:user)
       provider.login(user, :user)
 

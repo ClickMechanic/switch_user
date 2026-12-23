@@ -1,5 +1,27 @@
 # Next Release
 
+## 1.5.4 (01/26/2021)
+
+* Fix `relative_url_root` behaviour
+
+## 1.5.3 (10/20/2020)
+
+* Fix zeitwerk autloading issue
+
+## 1.5.2 (03/01/2019)
+
+* Clearance has moved their controller methods to be private
+
+## 1.5.1 (10/28/2018)
+
+* Respect identifier when storing `original_user`
+* Refactor code by awesomecode.io
+
+## 1.5.0 (10/27/2017)
+
+* Allow `SwitchUser.switch_back` to be considered even when not calling `#remember_user`.
+* Use `redirect_back` for rails 5
+
 ## 1.4.0 (10/21/2016)
 
 * Add ability to `store_sign_in` info with devise provider

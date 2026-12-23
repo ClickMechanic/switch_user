@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module SwitchUser
   class UserLoader
     attr_reader :scope
@@ -8,7 +10,8 @@ module SwitchUser
 
       if options[:scope_identifier]
         options[:scope_identifier] =~ /^(.*)_([^_]+)$/
-        scope, id = $1, $2
+        scope = Regexp.last_match(1)
+        id = Regexp.last_match(2)
       else
         scope, id = args
       end
@@ -30,7 +33,7 @@ module SwitchUser
       if scope && SwitchUser.available_scopes.include?(scope.to_sym)
         @scope = scope
       else
-        raise InvalidScope.new("#{scope} is invalid and is not listed in SwitchUser#available_users")
+        raise InvalidScope, "#{scope} is invalid and is not listed in SwitchUser#available_users"
       end
     end
 
