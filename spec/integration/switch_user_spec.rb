@@ -83,6 +83,22 @@ RSpec.describe 'Using SwitchUser', type: :request do
       expect(session['original_user']).to be_nil
     end
 
+    it 'keeps the first remembered user when switching again with remember' do
+      third_user = User.create!(email: 'third@bar.com', admin: false)
+
+      post '/login', params: { id: user.id }
+      follow_redirect!
+
+      get "/switch_user?scope_identifier=user_#{other_user.id}", params: { remember: true }
+      get "/switch_user?scope_identifier=user_#{third_user.id}", params: { remember: true }
+
+      expect(session['original_user_scope_identifier']).to eq "user_#{user.id}"
+      expect(session['user_id']).to eq third_user.id
+
+      get "/switch_user?scope_identifier=user_#{user.id}"
+      expect(session['user_id']).to eq user.id
+    end
+
     context 'when non-default identifier' do
       before do
         SwitchUser.available_users_identifiers = { user: :email }

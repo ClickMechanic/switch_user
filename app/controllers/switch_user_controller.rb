@@ -26,9 +26,12 @@ class SwitchUserController < ApplicationController
   private
 
   def switch_back
-    if SwitchUser.switch_back
-      provider.remember_current_user(true) if params[:remember] == 'true'
-      provider.remember_current_user(false) if params[:remember] == 'false'
+    return unless SwitchUser.switch_back
+
+    if params[:remember] == 'true'
+      provider.remember_current_user(true) unless provider.original_user
+    elsif params[:remember] == 'false'
+      provider.remember_current_user(false)
     end
   end
 

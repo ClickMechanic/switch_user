@@ -49,9 +49,19 @@ RSpec.describe SwitchUserController, type: :controller do
       SwitchUser.switch_back = true
     end
     it 'can remember the current user' do
+      allow(controller).to receive(:available?).and_return(true)
+      allow(provider).to receive(:original_user).and_return(nil)
       expect(provider).to receive(:remember_current_user).with(true)
 
       get :remember_user, params: { remember: 'true' }
+    end
+    it 'does not replace an already remembered user' do
+      allow(controller).to receive(:available?).and_return(true)
+      allow(controller).to receive(:handle_request)
+      SwitchUser.redirect_path = ->(_, _) { '/path' }
+      expect(provider).not_to receive(:remember_current_user)
+
+      get :set_current_user, params: { scope_identifier: 'user_1', remember: 'true' }
     end
     it 'can forget the current user' do
       expect(provider).to receive(:remember_current_user).with(false)

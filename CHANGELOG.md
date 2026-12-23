@@ -1,5 +1,8 @@
 # Next Release
 
+* Resolve an omitted Devise scope to the signed-in user scope
+* Keep the first remembered user when switching again with `remember=true`
+
 ## 1.5.4 (01/26/2021)
 
 * Fix `relative_url_root` behaviour
