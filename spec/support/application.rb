@@ -27,18 +27,18 @@ class ApplicationController < ActionController::Base
 end
 
 class DummyController < ApplicationController
-  before_filter :require_user, :only => :protected
+  before_action :require_user, :only => :protected
 
   def authenticated
-    render :text => current_user.inspect
+    render :plain => current_user.inspect
   end
 
   def open
-    render :text => view_context.switch_user_select
+    render :plain => view_context.switch_user_select
   end
 
   def protected
-    render :text => view_context.switch_user_select
+    render :plain => view_context.switch_user_select
   end
 end
 
@@ -50,7 +50,7 @@ module MyApp
     config.secret_token = '153572e559247c7aedd1bca5a246874d'
 
     # should set it
-    config.action_dispatch.show_exceptions = false
+    config.action_dispatch.show_exceptions = :none
   end
 end
 

@@ -21,7 +21,7 @@ RSpec.describe "Using SwitchUser", :type => :request do
 
     # now that we are logged in via switch_user we can access
     get "/dummy/protected"
-    expect(response).to be_success
+    expect(response).to be_successful
   end
 
   context "using switch_back" do
@@ -34,11 +34,11 @@ RSpec.describe "Using SwitchUser", :type => :request do
 
     it "can switch back to a different user" do
       # login
-      post "/login", :id => user.id
+      post "/login", :params => { :id => user.id }
       follow_redirect!
 
       # have SwitchUser remember us
-      get "/switch_user/remember_user", :remember => true
+      get "/switch_user/remember_user", :params => { :remember => true }
       expect(session["original_user_scope_identifier"]).to be_present
 
       # check that we can switch to another user
@@ -54,7 +54,7 @@ RSpec.describe "Using SwitchUser", :type => :request do
       expect(session["user_id"]).to eq user.id
 
       # check that we can be un-remembered
-      get "/switch_user/remember_user", :remember => false
+      get "/switch_user/remember_user", :params => { :remember => false }
       expect(session["original_user"]).to be_nil
     end
   end
