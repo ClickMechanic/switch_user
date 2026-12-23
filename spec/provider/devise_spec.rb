@@ -9,7 +9,13 @@ class FakeWardenSessionSerializer
   def store(user, scope)
     return unless user
 
-    user_hash[scope] = user
+    user_hash[warden_scope(scope)] = user
+  end
+
+  private
+
+  def warden_scope(scope)
+    scope.nil? ? :default : scope
   end
 end
 
@@ -22,7 +28,7 @@ class FakeWarden
 
   def set_user(user, args)
     scope = args.fetch(:scope, :user)
-    @user_hash[scope] = user
+    @user_hash[warden_scope(scope)] = user
   end
 
   def session_serializer
@@ -32,11 +38,17 @@ class FakeWarden
   end
 
   def user(scope)
-    @user_hash[scope]
+    @user_hash[warden_scope(scope)]
   end
 
   def logout(scope)
-    @user_hash.delete(scope)
+    @user_hash.delete(warden_scope(scope))
+  end
+
+  private
+
+  def warden_scope(scope)
+    scope.nil? ? :default : scope
   end
 end
 
@@ -62,6 +74,12 @@ RSpec.describe SwitchUser::Provider::Devise do
     provider.login(user, :admin)
 
     expect(provider.current_user(:admin)).to eq user
+  end
+
+  it 'finds the signed-in user when no scope is given' do
+    provider.login(user, :user)
+
+    expect(provider.current_user).to eq user
   end
 
   describe '#login_exclusive' do
